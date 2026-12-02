@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brankas – cadangkan file ke Telegram</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#e6ebf4" id="tc"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Brankas">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--f:'Bricolage Grotesque',system-ui,sans-serif;--bg:#e6ebf4;--lt:#ffffff;--dk:#bcc6d9;--tx:#27314d;--mu:#56617f;--ac:#2f6bff;--ac2:#28c4ff;--on:#fff;--b2:#e6ebf4;
+--ra:8px 8px 18px var(--dk),-8px -8px 18px var(--lt);--rs:4px 4px 9px var(--dk),-4px -4px 9px var(--lt);--in:inset 4px 4px 9px var(--dk),inset -4px -4px 9px var(--lt);--ins:inset 2px 2px 5px var(--dk),inset -2px -2px 5px var(--lt)}
+[data-theme=senja]{--ac:#ff6a3d;--ac2:#ffb347}
+[data-theme=rimba]{--ac:#12a37a;--ac2:#5fd68a}
+[data-theme=gelap]{--bg:#262b36;--b2:#262b36;--lt:#323949;--dk:#171a21;--tx:#e8ecf6;--mu:#a6afc7;--ac:#5b8cff;--ac2:#3fd0ff;--on:#0c1226}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:16px/1.45 var(--f);color:var(--tx);min-height:100dvh;background:var(--bg);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.glass{background:var(--bg);border-radius:26px;box-shadow:var(--ra)}
+.app{max-width:1040px;margin:auto;padding:18px;display:grid;gap:20px}
+.bar{display:flex;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.4rem;letter-spacing:-.02em;flex:1}
+#stat{color:var(--mu);font-size:.9rem}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:var(--bg);transition:box-shadow .15s}
+:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+.ib{width:44px;height:44px;border-radius:50%;box-shadow:var(--rs);display:grid;place-items:center}
+.ib:active,.sec:active,.chip:active,.ac button:active,#sb button:active{box-shadow:var(--ins)}
+svg{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pri,.sec{padding:12px 22px;border-radius:999px;font-weight:600;min-height:46px}
+.pri{background:linear-gradient(135deg,var(--ac),var(--ac2));color:var(--on);box-shadow:var(--rs)}
+.pri:active{box-shadow:inset 3px 3px 8px rgba(0,0,0,.25)}
+.pri:disabled{opacity:.6;cursor:wait}
+.sec{box-shadow:var(--rs)}
+.card{padding:30px;display:grid;gap:16px;max-width:560px;margin:5vh auto 0;width:100%}
+.card h2,.dz h2{font-size:1.5rem;letter-spacing:-.02em;line-height:1.2}
+.card ol{padding-left:20px;color:var(--mu);display:grid;gap:4px}
+.field{width:100%;padding:13px 18px;border-radius:999px;background:var(--bg);border:0;box-shadow:var(--in)}
+.field::placeholder{color:var(--mu)}
+select.field{appearance:none;-webkit-appearance:none;padding-right:36px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2356617f' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 16px center}
+.mu{color:var(--mu);font-size:.92rem}
+a{color:var(--ac)}
+.dz{padding:36px 24px;text-align:center;display:grid;gap:16px;justify-items:center}
+.dz p{max-width:46ch}.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+body.drag .dz{box-shadow:var(--in);transform:scale(1.01)}
+.ov{position:fixed;inset:0;display:none;place-items:center;font-size:1.6rem;font-weight:800;background:rgba(230,235,244,.85);z-index:9}
+[data-theme=gelap] .ov{background:rgba(38,43,54,.88)}
+body.drag .ov{display:grid}
+.q{padding:14px 18px;display:grid;gap:8px;border-radius:22px}
+.q div{display:flex;gap:10px;justify-content:space-between;font-size:.92rem}
+.q b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar2{height:10px;border-radius:9px;background:var(--bg);box-shadow:var(--ins);overflow:hidden}.bar2 i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .15s}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{padding:8px 16px;border-radius:999px;box-shadow:var(--rs);font-size:.92rem}
+.chip[aria-pressed=true]{box-shadow:var(--ins);color:var(--ac);font-weight:700}
+#q{width:230px;max-width:100%}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.it{padding:14px;display:grid;gap:9px;border-radius:24px}
+.th{height:112px;border-radius:18px;background:var(--bg) center/cover;box-shadow:var(--in);display:grid;place-items:center;font-size:2rem;color:var(--ac)}
+.th.img svg{display:none}
+.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt{font-size:.82rem;color:var(--mu);display:flex;justify-content:space-between;gap:6px}
+.tag{padding:1px 9px;border-radius:99px;box-shadow:var(--ins);font-size:.75rem}
+.ac{display:flex;gap:8px}.ac button{flex:1;padding:8px;border-radius:999px;box-shadow:var(--rs);font-size:.88rem}
+.empty{grid-column:1/-1;text-align:center;padding:36px 16px;color:var(--mu)}
+dialog{color:var(--tx);margin:auto;padding:26px;width:min(440px,92vw);background:var(--bg);border:0;border-radius:28px;box-shadow:var(--ra)}
+dialog::backdrop{background:rgba(40,50,80,.35)}
+dialog h3{margin-bottom:10px}dialog section{display:grid;gap:12px;margin-bottom:18px}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sw button{padding:10px 4px;border-radius:999px;box-shadow:var(--rs);font-weight:600;font-size:.85rem;display:flex;align-items:center;justify-content:center;gap:6px}
+.sw button i{width:14px;height:14px;border-radius:50%}
+.sw button[aria-pressed=true]{box-shadow:var(--ins);color:var(--ac)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:12px 20px;border-radius:20px;max-width:90vw;z-index:20;display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:520px){.app{padding:14px}#q{width:100%}.dz{padding:26px 16px}.card{padding:24px}}
+dialog{max-height:90dvh;overflow:auto}
+.sl{width:auto;min-width:150px}.sl option{background:var(--bg);color:var(--tx)}
+.it{position:relative}.th{cursor:zoom-in}body.sm .it{cursor:pointer}body.sm .th{cursor:pointer}
+.it.sel{box-shadow:var(--in);outline:3px solid var(--ac)}.it.sel::after{content:'✓';position:absolute;top:10px;right:10px;width:26px;height:26px;border-radius:50%;background:var(--ac);color:var(--on);display:grid;place-items:center;font-weight:800}
+.grid.gal{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}.gal .it{padding:8px;border-radius:20px}.gal .th{height:130px}.gal .nm,.gal .mt,.gal .ac{display:none}
+#sb{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;padding:12px 14px;border-radius:26px;z-index:15;max-width:94vw}
+#sb button{padding:8px 14px;border-radius:999px;box-shadow:var(--rs)}
+.vw{width:min(900px,96vw)}.vh{display:flex;justify-content:space-between;gap:10px;align-items:center}.vh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#vb{min-height:200px;display:grid;place-items:center;margin:14px 0}#vb img,#vb video{max-width:100%;max-height:66vh;border-radius:18px}#vb audio{width:100%}
+.logo img{border-radius:12px;box-shadow:var(--rs)}.crumb{padding:6px 14px}.fo{cursor:pointer}.fo .th{color:var(--ac)}.gal .fo .nm{display:block;text-align:center}
+/* login */
+.auth{width:100%;max-width:420px;margin:8vh auto 0;padding:34px 28px;display:grid;gap:16px}
+.auth .brand{display:grid;justify-items:center;gap:10px;text-align:center}
+.auth .brand img{width:84px;height:84px;border-radius:24px;box-shadow:var(--ra)}
+.auth h1{font-size:1.6rem;letter-spacing:-.02em;line-height:1.2}
+.auth form{display:grid;gap:14px}
+.auth label{display:grid;gap:6px;font-size:.9rem;color:var(--mu);font-weight:600}
+.pw{position:relative}.pw .field{padding-right:60px}
+.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;box-shadow:var(--rs);display:grid;place-items:center}
+.pw button:active{box-shadow:var(--ins)}
+.msg{min-height:1.3em;font-size:.9rem;text-align:center}
+.msg.err{color:#d6334a}.msg.ok{color:#12906a}
+[data-theme=gelap] .msg.err{color:#ff7d8f}[data-theme=gelap] .msg.ok{color:#5fe0b0}
+.lnk{background:none;box-shadow:none!important;color:var(--ac);font-weight:700;padding:2px 4px;text-decoration:underline}
+.auth .sw2{text-align:center;font-size:.92rem;color:var(--mu)}
+</style></head>
+<body><div class="ov">Lepaskan untuk mengunggah</div>
+<main class="app">
+<header class="bar" id="hdr" hidden><div class="logo"><img src="icon-192.png" alt="" width="36" height="36">Brankas</div><span id="stat"></span><button class="ib" id="lo" aria-label="Keluar dari akun" title="Keluar dari akun"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg></button><button class="ib" id="gear" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></button></header>
+
+<section id="auth" class="glass auth" hidden>
+ <div class="brand"><img src="icon-512.png" alt="Brankas"><h1 id="at">Masuk ke Brankas</h1><p class="mu" id="as">Masuk dengan email dan kata sandi akunmu.</p></div>
+ <form id="af" novalidate>
+  <label for="ae">Email<input class="field" id="ae" type="email" autocomplete="email" inputmode="email" placeholder="nama@email.com" required></label>
+  <label for="ap">Kata sandi<span class="pw"><input class="field" id="ap" type="password" autocomplete="current-password" placeholder="Minimal 6 karakter" required minlength="6"><button type="button" id="apv" aria-label="Tampilkan kata sandi"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+  <p class="msg" id="am" role="alert" aria-live="polite"></p>
+  <button class="pri" id="ab" type="submit">Masuk</button>
+ </form>
+ <p class="sw2"><span id="aq">Belum punya akun?</span> <button class="lnk" id="atg" type="button">Daftar</button></p>
+</section>
+
+<section id="setup" class="glass card" hidden>
+ <img src="icon-512.png" alt="Brankas" width="88" height="88" style="justify-self:center;border-radius:20px">
+ <div id="s1"><h2>Hubungkan bot Telegram</h2>
+  <ol style="margin:12px 0"><li>Buka <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a>, kirim <b>/newbot</b>, ikuti langkahnya.</li><li>Salin token bot, tempel di bawah.</li></ol>
+  <input class="field" id="tok" placeholder="Token bot, mis. 123456:ABC…" autocomplete="off" spellcheck="false">
+  <button class="pri" id="go" style="margin-top:12px;width:100%">Hubungkan</button></div>
+ <div id="s2" hidden><h2>Satu langkah lagi</h2>
+  <p class="mu" style="margin:8px 0 14px">Buka bot kamu, tekan <b>Start</b>, lalu kirim pesan apa saja. Brankas mengenali chat-mu otomatis.</p>
+  <a class="pri" id="bl" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Buka bot di Telegram</a>
+  <p class="mu" id="wait" style="margin:14px 0 8px">Menunggu pesan dari Telegram…</p>
+  <input class="field" id="cid" placeholder="Atau isi Chat ID manual (grup/channel)">
+  <button class="sec" id="cidgo" style="margin-top:8px;width:100%">Pakai Chat ID ini</button></div>
+</section>
+
+<section id="home" hidden style="display:grid;gap:20px">
+ <div class="glass dz" id="dz"><h2>Cadangkan file ke Telegram</h2>
+  <p class="mu">Seret file ke sini, tempel dengan Ctrl+V, atau pilih dari perangkat. Foto, video, musik, dokumen: semua tersimpan dalam kualitas asli.</p>
+  <div class="row"><button class="pri" id="pf">Pilih file</button><button class="sec" id="pd">Pilih folder</button></div>
+  <p class="mu">Dari Telegram: kirim file ke <a id="bot" target="_blank" rel="noopener">bot</a>, otomatis muncul di daftar ini selama Brankas terbuka.</p></div>
+ <div id="queue" style="display:grid;gap:8px"></div>
+ <div class="tools"><div id="chips"></div><input class="field" id="q" type="search" placeholder="Cari nama file"></div>
+ <div class="tools"><div class="row" style="justify-content:flex-start"><select class="field sl" id="fa" aria-label="Album"></select><select class="field sl" id="fl" aria-label="Label"></select></div><div class="row"><button class="sec" id="vt">Galeri</button><button class="sec" id="sm">Pilih</button></div></div>
+ <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div id="path" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"></div><button class="sec" id="nf">Folder baru</button></div>
+ <div class="grid" id="list"></div>
+</section></main>
+<input type="file" id="fi" multiple hidden><input type="file" id="fo" webkitdirectory hidden>
+<dialog id="dlg"><h2 style="margin-bottom:12px">Pengaturan</h2>
+ <h3>Koneksi bot</h3><section><p class="mu" id="info"></p>
+ <label class="mu" for="stok">Token bot (API key dari @BotFather)</label>
+ <div class="row" style="flex-wrap:nowrap"><input class="field" id="stok" type="password" autocomplete="off" spellcheck="false"><button class="sec" id="sh" type="button">Lihat</button></div>
+ <label class="mu" for="scid">Chat ID (pribadi, atau grup yang diawali minus)</label>
+ <input class="field" id="scid" inputmode="numeric" autocomplete="off">
+ <button class="pri" id="ss">Simpan dan uji koneksi</button></section>
+ <h3>Tema</h3><section class="sw" id="sw"></section>
+ <h3>Unggahan</h3><section><label class="mu" for="sp">Jumlah file yang diunggah bersamaan</label><select class="field" id="sp"><option>1</option><option>2</option><option>3</option><option>4</option></select></section>
+ <h3>Topik di grup Telegram</h3><section><p class="mu" id="tp"></p><button class="sec" id="tb">Aktifkan topik per kategori</button><button class="sec" id="tr">Atur ulang topik</button></section>
+ <h3>Katalog</h3><section><button class="sec" id="kb">Cadangkan katalog ke Telegram</button><button class="sec" id="kr">Pulihkan dari Telegram</button><button class="sec" id="ke">Ekspor ke perangkat</button><button class="sec" id="ki">Impor dari file</button><input type="file" id="kf" accept=".json" hidden></section>
+ <p class="mu" style="margin-bottom:14px">Token disimpan hanya di peramban ini. File tetap aman di chat Telegram walau bot diputuskan.</p>
+ <h3>Pasang di layar utama</h3><section><p class="mu">Android/Chrome: tekan Pasang. iPhone: Safari, Bagikan, lalu Tambahkan ke Layar Utama.</p><button class="sec" id="ins" hidden>Pasang aplikasi</button></section>
+ <h3>Akun</h3><section><p class="mu" id="ue"></p><button class="sec" id="lo2">Keluar dari akun</button><button class="sec" id="lb">Putuskan bot Telegram</button><button class="sec" id="out">Hapus semua data di perangkat ini</button></section>
+ <button class="pri" id="cl" style="width:100%">Selesai</button></dialog>
+<div id="sb" class="glass" hidden><b id="sc"></b><button id="sa">Semua</button><button id="sd">Unduh</button><button id="se">Atur / pindah</button><button id="sx">Hapus</button><button id="sn">Batal</button></div>
+<dialog id="ed"><h3>Atur file</h3><section><input class="field" id="ea" list="al" placeholder="Album, mis. Liburan 2026"><datalist id="al"></datalist><input class="field" id="el" placeholder="Label, pisahkan dengan koma"><select class="field" id="ef" aria-label="Folder"></select><p class="mu" id="en"></p></section><div class="row"><button class="sec" id="ec">Batal</button><button class="pri" id="es">Simpan</button></div></dialog>
+<dialog id="vw" class="vw"><div class="vh"><b id="vn"></b><button class="sec" id="vx">Tutup</button></div><div id="vb"></div><div class="row"><button class="sec" id="vp">Sebelumnya</button><button class="sec" id="vd">Unduh</button><button class="sec" id="vnx">Berikutnya</button></div></dialog>
+<div id="toast" class="glass"></div>
+<script>
+const $=s=>document.querySelector(s),sleep=t=>new Promise(r=>setTimeout(r,t));
+const S=JSON.parse(localStorage.br||'{}');S.items??=[];S.folders??=[];S.theme??='biru';S.off??=0;
+let lastSig,noSync=0,bt,lastR=0;const sig=()=>JSON.stringify([S.items.map(i=>[i.mid,i.alb,i.lb,i.fo]),S.topics,S.folders]);
+const save=()=>{try{localStorage.br=JSON.stringify(S)}catch(e){toast('Penyimpanan peramban penuh')}const g=sig();if(!noSync&&lastSig!==undefined&&g!==lastSig&&S.token&&S.chat)sched();lastSig=g};
+const sched=()=>{clearTimeout(bt);bt=setTimeout(async()=>{const m=await autoBackup();if(m){if(m!=S.bkErr){S.bkErr=m;toast('Cadangan katalog: '+m)}}else if(!S.bkOk){S.bkOk=1;save();toast('Katalog dicadangkan otomatis ke Telegram, jadi file muncul di perangkat lain')}},6000)};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(0)+' KB':b<1073741824?(b/1048576).toFixed(1)+' MB':(b/1073741824).toFixed(2)+' GB';
+const IC={foto:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4',video:'M4 6h12v12H4zM16 10l5-3v10l-5-3',musik:'M9 18V6l10-2v12M7 20a2.5 2.5 0 100-5 2.5 2.5 0 000 5zM17 18a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',dokumen:'M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6',lainnya:'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'};
+const ico=c=>`<svg viewBox="0 0 24 24"><path d="${IC[c]}"/></svg>`;
+const CATS=['semua','foto','video','musik','dokumen','lainnya'],LBL={semua:'Semua',foto:'Foto',video:'Video',musik:'Musik',dokumen:'Dokumen',lainnya:'Lainnya'};
+const cat=(m='',n='')=>/^image\//.test(m)||/\.(jpe?g|png|gif|webp|heic|bmp|svg)$/i.test(n)?'foto':/^video\//.test(m)||/\.(mp4|mov|mkv|avi|webm)$/i.test(n)?'video':/^audio\//.test(m)||/\.(mp3|m4a|wav|flac|ogg|opus|aac)$/i.test(n)?'musik':/pdf|word|sheet|presentation|^text\/|\.(docx?|xlsx?|pptx?|txt|csv|pdf|md)$/i.test(m+n)?'dokumen':'lainnya';
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',4200)}
+async function api(m,p={}){const r=await fetch(`https://api.telegram.org/bot${S.token}/${m}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});const j=await r.json();if(!j.ok)throw Error(j.description);return j.result}
+
+/* ---- katalog ---- */
+function ingest(m,src){const d=m.document||m.video||m.audio||m.voice||m.animation||m.video_note;let o;
+ if(d)o={fid:d.file_id,name:d.file_name||d.title||(m.video?`video-${m.message_id}.mp4`:m.voice?`suara-${m.message_id}.ogg`:`file-${m.message_id}`),size:d.file_size||0,mime:d.mime_type||'',th:(d.thumbnail||d.thumb||{}).file_id};
+ else if(m.photo){const p=m.photo[m.photo.length-1];o={fid:p.file_id,name:`foto-${m.message_id}.jpg`,size:p.file_size||0,mime:'image/jpeg',th:m.photo[0].file_id}}
+ if(!o||S.items.some(i=>i.mid==m.message_id))return false;
+ S.items.push({...o,mid:m.message_id,date:m.date*1e3,src,cat:cat(o.mime,o.name)});return true}
+
+/* ---- tampilan ---- */
+let F='semua';
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const el=e.target;
+ api('getFile',{file_id:el.dataset.th}).then(f=>{el.style.backgroundImage=`url(https://api.telegram.org/file/bot${S.token}/${f.file_path})`;el.classList.add('img')}).catch(()=>{})}));
+let FA='',FL='',FC='',DG=null;const SEL=new Set();let SM=0;
+const fo=i=>S.folders.some(f=>f.id==i.fo)?i.fo:'',flat=()=>$('#q').value||F!='semua'||FA||FL;
+const fpath=id=>{const a=[];for(let f=S.folders.find(x=>x.id==id);f;f=S.folders.find(x=>x.id==f.p))a.unshift(f);return a};
+const ftree=(p='',d=0)=>S.folders.filter(f=>(f.p||'')==p).sort((a,b)=>a.name.localeCompare(b.name)).flatMap(f=>[{f,d},...ftree(f.id,d+1)]);
+const fopts=()=>'<option value="">Brankas (utama)</option>'+ftree().map(({f,d})=>`<option value="${f.id}">${'\u2003'.repeat(d)}${esc(f.name)}</option>`).join('');
+const FIC='<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>';
+const fcard=f=>{const n=S.items.filter(i=>fo(i)==f.id).length,m=S.folders.filter(x=>x.p==f.id).length;return `<article class="glass it fo" data-f="${f.id}"><div class="th">${FIC}</div><div class="nm" title="${esc(f.name)}">${esc(f.name)}</div><div class="mt"><span>${n} file${m?` · ${m} folder`:''}</span></div><div class="ac"><button data-a="fr">Ubah nama</button><button data-a="fd">Hapus</button></div></article>`};
+function renameF(id){const f=S.folders.find(x=>x.id==id),n=(prompt('Nama baru',f.name)||'').trim();if(n){f.name=n;save();render()}}
+function delF(id){const f=S.folders.find(x=>x.id==id);if(!confirm(`Hapus folder "${f.name}"? File dan subfolder di dalamnya dipindah ke folder induk. File tidak dihapus.`))return;
+ S.items.forEach(i=>{if(i.fo==id)i.fo=f.p||undefined});S.folders.forEach(x=>{if(x.p==id)x.p=f.p});S.folders=S.folders.filter(x=>x!==f);save();render()}
+function moveTo(ids,f){S.items.forEach(i=>{if(ids.includes(i.mid))i.fo=f||undefined});save();render();toast(`${ids.length} file dipindah ke ${f?S.folders.find(x=>x.id==f).name:'Brankas'}`)}
+const cur=()=>{const q=$('#q').value.toLowerCase();return S.items.filter(i=>(F=='semua'||i.cat==F)&&(!FA||i.alb==FA)&&(!FL||(i.lb||[]).includes(FL))&&i.name.toLowerCase().includes(q)&&(flat()||fo(i)==FC)).sort((a,b)=>b.date-a.date)};
+const sel=()=>S.items.filter(i=>SEL.has(i.mid));
+function sync(){$('#sb').hidden=!SM;$('#sc').textContent=SEL.size+' dipilih';document.body.classList.toggle('sm',!!SM);document.querySelectorAll('.it').forEach(e=>e.classList.toggle('sel',SEL.has(+e.dataset.m)))}
+function render(){if(FC&&!S.folders.some(f=>f.id==FC))FC='';const tot=S.items.reduce((a,i)=>a+i.size,0);$('#stat').textContent=`${S.items.length} file · ${fmt(tot)}`;
+ $('#chips').innerHTML=CATS.map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c==F}">${LBL[c]}</button>`).join('');
+ const als=[...new Set(S.items.map(i=>i.alb).filter(Boolean))].sort(),lbs=[...new Set(S.items.flatMap(i=>i.lb||[]))].sort();
+ $('#fa').innerHTML='<option value="">Semua album</option>'+als.map(a=>`<option ${a==FA?'selected':''}>${esc(a)}</option>`).join('');
+ $('#fl').innerHTML='<option value="">Semua label</option>'+lbs.map(a=>`<option ${a==FL?'selected':''}>${esc(a)}</option>`).join('');
+ $('#al').innerHTML=als.map(a=>`<option value="${esc(a)}">`).join('');
+ $('#list').className='grid'+(S.view=='gal'?' gal':'');$('#vt').textContent=S.view=='gal'?'Daftar':'Galeri';
+ const L=cur(),FS=flat()?[]:S.folders.filter(f=>(f.p||'')==FC).sort((a,b)=>a.name.localeCompare(b.name));
+ $('#path').innerHTML=[{id:'',name:'Brankas'},...fpath(FC)].map((f,k,a)=>`<button class="chip crumb" data-f="${f.id}" aria-pressed="${k==a.length-1}">${esc(f.name)}</button>`).join(' › ');
+ $('#list').innerHTML=FS.map(fcard).join('')+(L.length||FS.length?L.map(i=>{const tg=[i.alb&&`<span class="tag">${esc(i.alb)}</span>`,...(i.lb||[]).map(l=>`<span class="tag">#${esc(l)}</span>`)].filter(Boolean).join(' ');
+  return `<article class="glass it" data-m="${i.mid}" draggable="true"><div class="th" ${i.th&&(i.cat=='foto'||i.cat=='video')?`data-th="${i.th}"`:''}>${ico(i.cat)}</div><div class="nm" title="${esc(i.name)}">${esc(i.name)}</div><div class="mt"><span>${fmt(i.size)} · ${new Date(i.date).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}</span><span class="tag">${i.src=='app'?'Aplikasi':'Telegram'}</span></div>${tg?`<div class="mt" style="justify-content:flex-start;flex-wrap:wrap">${tg}</div>`:''}<div class="ac"><button data-a="dl">Unduh</button><button data-a="ed">Atur</button><button data-a="del">Hapus</button></div></article>`}).join(''):`<div class="empty">${S.items.length?'Tidak ada file yang cocok.':'Belum ada file. Seret file ke kotak di atas, atau kirim lewat Telegram.'}</div>`);
+ document.querySelectorAll('[data-th]').forEach(e=>io.observe(e));sync()}
+$('#chips').onclick=e=>{const c=e.target.dataset.c;if(c){F=c;render()}};$('#q').oninput=render;
+$('#fa').onchange=e=>{FA=e.target.value;render()};$('#fl').onchange=e=>{FL=e.target.value;render()};
+$('#vt').onclick=()=>{S.view=S.view=='gal'?'':'gal';save();render()};
+$('#list').onclick=e=>{const fe=e.target.closest('.fo');if(fe){const a=e.target.dataset.a,id=fe.dataset.f;if(a=='fr')renameF(id);else if(a=='fd')delF(id);else{FC=id;render()}return}const art=e.target.closest('.it');if(!art)return;const mid=+art.dataset.m,i=S.items.find(x=>x.mid==mid),a=e.target.dataset.a;
+ if(SM){SEL.has(mid)?SEL.delete(mid):SEL.add(mid);return sync()}
+ if(a=='dl')dl(i);else if(a=='del')del(i);else if(a=='ed')edit([i]);else if(e.target.closest('.th'))view(mid)};
+/* pilih banyak */
+$('#sm').onclick=$('#sn').onclick=()=>{SM=!SM;SEL.clear();sync()};
+$('#sa').onclick=()=>{cur().forEach(i=>SEL.add(i.mid));sync()};
+$('#sd').onclick=async()=>{for(const i of sel()){await dl(i);await sleep(500)}};
+$('#sx').onclick=async()=>{const L=sel();if(!L.length)return toast('Pilih file dulu');if(!confirm(`Hapus ${L.length} file dari Brankas dan dari chat Telegram?`))return;
+ let gagal=0;for(let k=0;k<L.length;k+=100){try{await api('deleteMessages',{chat_id:S.chat,message_ids:L.slice(k,k+100).map(i=>i.mid)})}catch(e){gagal=1}}
+ S.items=S.items.filter(i=>!SEL.has(i.mid));SEL.clear();save();render();if(gagal)toast('Dihapus dari daftar. Sebagian pesan di Telegram tidak bisa dihapus bot.')};
+$('#se').onclick=()=>SEL.size?edit(sel()):toast('Pilih file dulu');
+/* album & label */
+let ET=[];
+function edit(L){ET=L;const one=L.length==1;$('#ea').value=one?L[0].alb||'':'';$('#el').value=one?(L[0].lb||[]).join(', '):'';$('#en').textContent=one?'':`Berlaku untuk ${L.length} file. Album diganti jika diisi, label ditambahkan.`;$('#ef').innerHTML=(one?'':'<option value="~">(Folder tidak diubah)</option>')+fopts();$('#ef').value=one?fo(L[0]):'~';$('#ed').showModal()}
+$('#es').onclick=()=>{const a=$('#ea').value.trim(),l=$('#el').value.split(',').map(x=>x.trim().replace(/^#/,'')).filter(Boolean),one=ET.length==1;
+ ET.forEach(i=>{if(one||a)i.alb=a||undefined;i.lb=one?l:[...new Set([...(i.lb||[]),...l])]});const fv=$('#ef').value;if(fv!='~')ET.forEach(i=>i.fo=fv||undefined);save();$('#ed').close();render()};
+$('#ec').onclick=()=>$('#ed').close();
+/* galeri */
+let VL=[],VI=0,VU;
+function view(mid){VL=cur().filter(i=>['foto','video','musik'].includes(i.cat));VI=VL.findIndex(i=>i.mid==mid);if(VI<0)return;$('#vw').showModal();show()}
+async function show(){const i=VL[VI],b=$('#vb');$('#vn').textContent=`${i.name} (${VI+1}/${VL.length})`;b.innerHTML='<p class="mu">Memuat…</p>';
+ try{if(i.size>20*1048576)throw 0;const f=await api('getFile',{file_id:i.fid});VU=`https://api.telegram.org/file/bot${S.token}/${f.file_path}`;if(VL[VI]!==i)return;b.innerHTML=i.cat=='foto'?`<img src="${VU}" alt="${esc(i.name)}">`:`<${i.cat=='video'?'video':'audio'} src="${VU}" controls autoplay></${i.cat=='video'?'video':'audio'}>`}
+ catch(e){if(VL[VI]===i)b.innerHTML='<p class="mu">Terlalu besar untuk dilihat di sini (batas 20 MB). Buka file ini di chat Telegram.</p>'}}
+const nav=d=>{VI=(VI+d+VL.length)%VL.length;show()};
+$('#vp').onclick=()=>nav(-1);$('#vnx').onclick=()=>nav(1);$('#vd').onclick=()=>dl(VL[VI]);$('#vx').onclick=()=>$('#vw').close();
+$('#vw').addEventListener('keydown',e=>{if(e.key=='ArrowRight')nav(1);if(e.key=='ArrowLeft')nav(-1)});
+$('#vw').addEventListener('close',()=>{$('#vb').innerHTML='';VL=[]});
+async function kirimUlang(i,alasan){try{await api('copyMessage',{chat_id:S.chat,from_chat_id:S.chat,message_id:i.mid,disable_notification:true});toast(alasan+' File dikirim ulang ke chat Telegram. Buka dari sana lalu simpan ke perangkat.')}catch(x){toast('Tidak bisa mengirim ulang: '+x.message+'. Pesan aslinya mungkin sudah dihapus dari Telegram.')}}
+async function dl(i){if(i.size>20*1048576)return kirimUlang(i,'Bot hanya bisa mengunduh sampai 20 MB.');
+ let step='getFile';
+ try{const f=await api('getFile',{file_id:i.fid});step='unduh';const r=await fetch(`https://api.telegram.org/file/bot${S.token}/${f.file_path}`);if(!r.ok)throw Error('HTTP '+r.status);
+  const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=i.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+ catch(e){kirimUlang(i,`Peramban gagal mengunduh (${step}: ${e.message}).`)}}
+async function del(i){if(!confirm(`Hapus "${i.name}" dari Brankas dan dari chat Telegram?`))return;try{await api('deleteMessage',{chat_id:S.chat,message_id:i.mid})}catch(e){toast('Dihapus dari daftar. Pesan di Telegram tidak bisa dihapus bot.')}S.items=S.items.filter(x=>x!==i);save();render()}
+
+/* ---- unggah ---- */
+const Q=[];let run=0;
+function add(fs){[...fs].forEach(f=>Q.push({f,p:0,st:'antre',fo:FC}));rq();pump()}
+function pump(){while(run<(S.par||2)){const q=Q.find(x=>x.st=='antre');if(!q)return;up(q)}}
+function up(q){if(q.f.size>50*1048576){q.st='gagal';q.err='Melebihi 50 MB (batas bot Telegram)';return rq(),pump()}
+ run++;q.st='kirim';const fd=new FormData();fd.append('chat_id',S.chat);const k=cat(q.f.type,q.f.name);if(S.chat<0&&S.topics&&S.topics[k])fd.append('message_thread_id',S.topics[k]);fd.append('document',q.f,q.f.name);
+ const x=new XMLHttpRequest();x.open('POST',`https://api.telegram.org/bot${S.token}/sendDocument`);
+ x.upload.onprogress=e=>{q.p=e.loaded/e.total;rq()};
+ x.onload=async()=>{run--;try{const j=JSON.parse(x.responseText);if(!j.ok)throw Error(j.description);if(ingest(j.result,'app')&&q.fo)S.items.find(i=>i.mid==j.result.message_id).fo=q.fo;q.st='selesai';q.p=1;save();render()}
+  catch(e){if(/thread/i.test(e.message)&&S.topics&&!q.rt){q.rt=1;delete S.topics[k];await ensureTopics(1);q.st='antre';q.p=0}else{q.st='gagal';q.err=e.message}}rq();pump()};
+ x.onerror=()=>{run--;q.st='gagal';q.err='Koneksi terputus';rq();pump()};x.send(fd)}
+function rq(){const sh=Q.filter(q=>q.st!='selesai'||Date.now()-(q.t??=Date.now())<2500);
+ $('#queue').innerHTML=sh.map((q,k)=>`<div class="glass q"><div><b>${esc(q.f.name)}</b><span>${q.st=='gagal'?esc(q.err)+` <a href="#" data-r="${Q.indexOf(q)}">Coba lagi</a>`:q.st=='selesai'?'Tersimpan':q.st=='antre'?'Menunggu':Math.round(q.p*100)+'%'}</span></div><div class="bar2"><i style="width:${q.p*100}%"></i></div></div>`).join('');
+ if(Q.some(q=>q.st=='selesai'&&Date.now()-q.t<2500))setTimeout(rq,2600)}
+$('#queue').onclick=e=>{const r=e.target.dataset.r;if(r!=null){e.preventDefault();Q[r].st='antre';Q[r].p=0;rq();pump()}};
+$('#pf').onclick=()=>$('#fi').click();$('#pd').onclick=()=>$('#fo').click();
+$('#fi').onchange=$('#fo').onchange=e=>{add(e.target.files);e.target.value=''};
+let dc=0;addEventListener('dragenter',e=>{if(DG!==null)return;e.preventDefault();dc++;document.body.classList.add('drag')});
+addEventListener('dragleave',()=>{if(DG!==null)return;if(--dc<=0){dc=0;document.body.classList.remove('drag')}});addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('drag');if(S.chat&&e.dataTransfer.files.length)add(e.dataTransfer.files)});
+addEventListener('paste',e=>{if(S.chat&&e.clipboardData.files.length)add(e.clipboardData.files)});
+
+/* ---- terima dari Telegram ---- */
+let polling=false,gen=0;
+async function loop(){if(polling)return;polling=true;const g=gen;
+ while(g==gen&&S.token&&S.chat){try{const u=await api('getUpdates',{offset:S.off,timeout:25,allowed_updates:['message','channel_post']});if(g!=gen)break;let ch=0;
+  for(const x of u){S.off=x.update_id+1;const m=x.message||x.channel_post;if(m&&m.chat.id==S.chat&&ingest(m,'telegram'))ch++}
+  if(u.length)save();if(ch){render();toast(`${ch} file baru dari Telegram`)}}catch(e){await sleep(5000)}}if(g==gen)polling=false}
+
+/* ---- pengaturan & tema ---- */
+const TH={biru:'#2f6bff',senja:'#ff6a3d',rimba:'#12a37a',gelap:'#262b36'};if(!TH[S.theme])S.theme='biru';
+function theme(t){S.theme=t;document.documentElement.dataset.theme=t;{const m=document.getElementById('tc');if(m)m.content=t=='gelap'?'#262b36':'#e6ebf4'}save();
+ $('#sw').innerHTML=Object.keys(TH).map(k=>`<button data-t="${k}" aria-pressed="${k==t}" ><i style="background:${TH[k]}"></i>${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}
+$('#sw').onclick=e=>e.target.dataset.t&&theme(e.target.dataset.t);
+$('#gear').onclick=()=>{$('#info').textContent=S.bot?`Terhubung ke @${S.bot}`:'Belum terhubung';tpi();$('#stok').value=S.token||'';$('#scid').value=S.chat||'';$('#sp').value=S.par||2;$('#dlg').showModal()};$('#cl').onclick=()=>$('#dlg').close();
+$('#out').onclick=()=>{if(confirm('Hapus token, daftar file, dan semua pengaturan dari perangkat ini? File di Telegram tidak ikut terhapus. Cadangkan katalog dulu kalau ingin bisa dipulihkan.')){gen++;localStorage.br=JSON.stringify({theme:S.theme});location.reload()}};
+$('#lb').onclick=()=>{if(!confirm('Putuskan bot Telegram? Token bot dihapus dari perangkat ini. Daftar file tetap tersimpan kalau kamu masuk lagi dengan bot yang sama. File di Telegram tidak terhapus.'))return;gen++;S.token='';S.chat='';S.topics=null;S.off=0;save();location.reload()};
+$('#sh').onclick=()=>{const i=$('#stok'),h=i.type=='password';i.type=h?'text':'password';$('#sh').textContent=h?'Sembunyikan':'Lihat'};
+$('#sp').onchange=e=>{S.par=+e.target.value;save()};
+$('#tr').onclick=()=>{if(S.topics&&confirm('Atur ulang topik? Topik yang sudah ada di grup tidak dihapus, tapi Brankas akan membuat topik baru saat kamu mengaktifkannya lagi.')){S.topics=null;save();tpi()}};
+$('#ss').onclick=async()=>{const t=$('#stok').value.trim(),c=$('#scid').value.trim();
+ if(!t||!c)return toast('Token dan Chat ID wajib diisi');if(!/^-?\d+$/.test(c))return toast('Chat ID harus berupa angka, mis. 123456789 atau -1001234567890');
+ const old=S.token;S.token=t;
+ try{const b=await api('getMe'),ch=await api('getChat',{chat_id:c}),baru=b.username!=S.bot,ganti=String(c)!=String(S.chat);
+  if((baru||ganti)&&S.items.length&&!confirm('Bot atau chat berubah, jadi daftar file di perangkat ini dikosongkan. File lama tetap di Telegram dan bisa dipulihkan dari katalog. Lanjut?')){S.token=old;return}
+  await api('deleteWebhook');if(baru||ganti){S.items=[];S.folders=[];S.off=0;S.topics=null}
+  S.bot=b.username;S.chat=Number(c);S.token=t;gen++;polling=false;save();
+  $('#bot').textContent='@'+S.bot;$('#bot').href='https://t.me/'+S.bot;$('#info').textContent='Terhubung ke @'+S.bot;tpi();render();loop();
+  toast(`Tersimpan: @${S.bot} ke ${ch.title||ch.first_name||ch.username||c}`)}
+ catch(e){S.token=old;toast('Gagal: '+e.message)}};
+
+/* ---- hubungkan ---- */
+function boot(){$('#setup').hidden=true;$('#home').hidden=false;$('#bot').textContent='@'+S.bot;$('#bot').href='https://t.me/'+S.bot;render();loop();restore(1).then(()=>ensureTopics(1))}
+async function chosen(id,uid){S.chat=id;if(uid!=null)S.off=uid;save();try{await api('sendMessage',{chat_id:id,text:'Brankas terhubung. Kirim file apa saja ke sini, nanti muncul di aplikasi.'})}catch(e){}boot()}
+$('#go').onclick=async()=>{S.token=$('#tok').value.trim();try{const b=await api('getMe');if(S.bot&&S.bot!=b.username){S.items=[];S.folders=[];S.topics=null;S.off=0}S.bot=b.username;await api('deleteWebhook');save();
+ $('#s1').hidden=true;$('#s2').hidden=false;$('#bl').href='https://t.me/'+S.bot;detect()}catch(e){S.token='';toast('Token ditolak: '+e.message)}};
+async function detect(){while(!S.chat&&S.token&&!$('#s2').hidden){try{const u=await api('getUpdates',{timeout:20});
+ for(const x of u){const m=x.message||x.channel_post;if(m&&!S.chat){await chosen(m.chat.id,x.update_id);return}}}catch(e){await sleep(3000)}}}
+$('#cidgo').onclick=()=>{const v=$('#cid').value.trim();v?chosen(v):toast('Isi Chat ID dulu')};
+
+/* topik grup */
+const tpi=()=>$('#tp').textContent=S.topics?'Aktif: tiap kategori punya topik sendiri di grup.':'Belum aktif. Perlu grup dengan fitur Topik, dan bot sebagai admin dengan izin Kelola Topik.';
+async function ensureTopics(quiet){if(!S.chat||S.chat>0)return;if(quiet&&S.topics&&CATS.slice(1).every(k=>S.topics[k]))return;
+ try{const c=await api('getChat',{chat_id:S.chat});if(!c.is_forum)throw Error('Grup ini belum mengaktifkan Topik. Aktifkan di pengaturan grup Telegram, lalu coba lagi.');
+  S.topics=S.topics||{};for(const k of CATS.slice(1))if(!S.topics[k])S.topics[k]=(await api('createForumTopic',{chat_id:S.chat,name:LBL[k]})).message_thread_id;
+  S.topicErr='';save();tpi();if(!quiet)toast('Topik siap. Unggahan berikutnya masuk ke topik sesuai kategori.')}
+ catch(e){const m='Topik: '+e.message+(/rights|admin|permission|enough/i.test(e.message)?' Jadikan bot admin dengan izin Kelola Topik.':'');if(!quiet||S.topicErr!=m){toast(m);S.topicErr=m;save()}}}
+$('#tb').onclick=()=>ensureTopics();
+/* katalog */
+const pack=t=>JSON.stringify({v:2,t:t||S.catT||0,items:S.items,folders:S.folders,topics:S.topics||null});
+function merge(d){let n=0;for(const i of d.items||[]){const o=S.items.find(x=>x.mid==i.mid);if(!o){S.items.push(i);n++}else{o.alb??=i.alb;o.lb??=i.lb;o.fo??=i.fo}}for(const f of d.folders||[])if(!S.folders.some(x=>x.id==f.id))S.folders.push(f);if(d.topics&&!S.topics)S.topics=d.topics;save();render();return n}
+async function autoBackup(){const t=Date.now();let r;
+ try{const fd=new FormData();fd.append('chat_id',S.chat);fd.append('disable_notification','true');fd.append('caption','#brankas-katalog');fd.append('document',new Blob([pack(t)],{type:'application/json'}),'brankas-katalog.json');
+  r=await(await fetch(`https://api.telegram.org/bot${S.token}/sendDocument`,{method:'POST',body:fd})).json();if(!r.ok)throw Error(r.description)}catch(e){return e.message}
+ const m=r.result.message_id;let pe='';try{await api('pinChatMessage',{chat_id:S.chat,message_id:m,disable_notification:true})}catch(e){pe='Katalog terkirim tapi gagal disematkan ('+e.message+'). Jadikan bot admin dengan izin menyematkan pesan.'}
+ if(S.catMid&&!pe)api('deleteMessage',{chat_id:S.chat,message_id:S.catMid}).catch(()=>{});S.catMid=m;S.catT=t;noSync=1;save();noSync=0;return pe}
+$('#kb').onclick=async()=>{const m=await autoBackup();toast(m||'Katalog tersimpan dan disematkan di chat')};
+async function restore(quiet){lastR=Date.now();
+ try{const c=await api('getChat',{chat_id:S.chat}),d=c.pinned_message&&c.pinned_message.document;if(!d||d.file_name!='brankas-katalog.json')throw Error('Belum ada katalog yang disematkan di chat ini.');
+  const f=await api('getFile',{file_id:d.file_id}),j=await(await fetch(`https://api.telegram.org/file/bot${S.token}/${f.file_path}`)).json(),t=j.t||0;let n=0;
+  if(t>(S.catT||0)){const R=j.items||[],loc=S.items.filter(i=>i.date>t&&!R.some(x=>x.mid==i.mid));n=R.filter(x=>!S.items.some(i=>i.mid==x.mid)).length;S.items=[...R,...loc];S.catT=t;if(j.topics)S.topics=j.topics;if(j.folders)S.folders=j.folders}
+  else if(!t)n=merge(j);
+  S.catMid=c.pinned_message.message_id;noSync=1;save();noSync=0;render();tpi();if(n)toast(`${n} file dipulihkan dari katalog`);else if(!quiet)toast('Katalog sudah yang terbaru')}
+ catch(e){if(!quiet)toast(/load failed|failed to fetch|network/i.test(e.message)?'Peramban tidak bisa membaca file katalog dari Telegram. Pakai Ekspor/Impor file untuk pindah perangkat.':e.message);if(S.items.length&&!S.catT)sched()}}
+$('#kr').onclick=()=>restore();
+$('#ke').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([pack()],{type:'application/json'}));a.download='brankas-katalog.json';a.click()};
+$('#ki').onclick=()=>$('#kf').click();
+$('#kf').onchange=async e=>{try{toast(`${merge(JSON.parse(await e.target.files[0].text()))} file diimpor`)}catch(x){toast('File katalog tidak valid')}e.target.value=''};
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.token&&S.chat&&Date.now()-lastR>6e4)restore(1)});
+$('#nf').onclick=()=>{const n=(prompt('Nama folder'+(FC?` (di dalam ${fpath(FC).pop().name})`:''))||'').trim();if(!n)return;S.folders.push({id:'f'+Date.now().toString(36),name:n,p:FC});save();render()};
+$('#path').onclick=e=>{const b=e.target.closest('[data-f]');if(b){FC=b.dataset.f;render()}};
+$('#list').addEventListener('dragstart',e=>{const a=e.target.closest('.it[data-m]');if(a){DG=+a.dataset.m;e.dataTransfer.setData('text/plain','brankas')}});
+document.addEventListener('dragend',()=>DG=null);
+document.addEventListener('drop',e=>{const t=e.target.closest('[data-f]');if(DG===null||!t)return;e.preventDefault();moveTo(SM&&SEL.has(DG)?[...SEL]:[DG],t.dataset.f);DG=null});
+/* PWA */
+let ip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;$('#ins').hidden=false});
+$('#ins').onclick=async()=>{ip.prompt();await ip.userChoice;ip=null;$('#ins').hidden=true};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+theme(S.theme);
+/* ---- Supabase auth ---- */
+const SB_URL='https://trdgwshlrbziwzcakwnx.supabase.co',SB_KEY='sb_publishable_C8am8Dj7CviXtfX2HjJP_Q_fVhH1OIQ';
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+let reg=0,started=0,USER=null;
+const amsg=(t,k)=>{const e=$('#am');e.textContent=t||'';e.className='msg'+(k?' '+k:'')};
+const aerr=m=>/invalid login/i.test(m)?'Email atau kata sandi salah.':/not confirmed/i.test(m)?'Email belum dikonfirmasi. Cek kotak masuk emailmu.':/already registered|already been registered/i.test(m)?'Email ini sudah terdaftar. Silakan masuk.':/password/i.test(m)&&/(least|short|weak)/i.test(m)?'Kata sandi terlalu pendek atau lemah (minimal 6 karakter).':/rate limit|too many/i.test(m)?'Terlalu banyak percobaan. Coba lagi beberapa saat.':/failed to fetch|network|load failed/i.test(m)?'Tidak bisa terhubung ke server. Periksa koneksi internetmu.':m;
+function authMode(r){reg=r;$('#at').textContent=r?'Buat akun Brankas':'Masuk ke Brankas';$('#as').textContent=r?'Daftar dengan email dan kata sandi.':'Masuk dengan email dan kata sandi akunmu.';$('#ab').textContent=r?'Daftar':'Masuk';$('#aq').textContent=r?'Sudah punya akun?':'Belum punya akun?';$('#atg').textContent=r?'Masuk':'Daftar';$('#ap').autocomplete=r?'new-password':'current-password';amsg('')}
+function showAuth(){started=0;USER=null;$('#hdr').hidden=true;$('#home').hidden=true;$('#setup').hidden=true;$('#auth').hidden=false;gen++}
+function startApp(u){USER=u;$('#auth').hidden=true;$('#hdr').hidden=false;$('#ue').textContent='Masuk sebagai '+(u.email||'');if(started)return;started=1;
+ if(S.token&&S.chat)boot();else{$('#setup').hidden=false;if(S.token){$('#s1').hidden=true;$('#s2').hidden=false;$('#bl').href='https://t.me/'+S.bot;detect()}}}
+$('#atg').onclick=()=>authMode(!reg);
+$('#apv').onclick=()=>{const i=$('#ap'),h=i.type=='password';i.type=h?'text':'password';$('#apv').setAttribute('aria-label',h?'Sembunyikan kata sandi':'Tampilkan kata sandi')};
+$('#af').onsubmit=async e=>{e.preventDefault();if(!sb)return amsg('Pustaka Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang.','err');
+ const em=$('#ae').value.trim(),pw=$('#ap').value;if(!/^\S+@\S+\.\S+$/.test(em))return amsg('Masukkan email yang valid.','err');if(pw.length<6)return amsg('Kata sandi minimal 6 karakter.','err');
+ const b=$('#ab');b.disabled=true;amsg('Memproses…');
+ try{if(reg){const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+   if(data.session)startApp(data.session.user);else{authMode(0);amsg('Akun dibuat. Cek emailmu untuk konfirmasi, lalu masuk.','ok')}}
+  else{const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error;$('#ap').value='';startApp(data.user)}}
+ catch(x){amsg(aerr(x.message||String(x)),'err')}finally{b.disabled=false}};
+$('#lo').onclick=$('#lo2').onclick=async()=>{if(!confirm('Keluar dari akun Brankas? Pengaturan bot dan daftar file di perangkat ini tetap tersimpan.'))return;$('#dlg').open&&$('#dlg').close();try{await sb?.auth.signOut()}catch(e){}showAuth()};
+(async()=>{authMode(0);
+ if(!sb){$('#auth').hidden=false;return amsg('Pustaka Supabase gagal dimuat. Periksa koneksi internet lalu muat ulang.','err')}
+ sb.auth.onAuthStateChange((ev,ses)=>{if(ev=='SIGNED_OUT')showAuth();else if(ev=='SIGNED_IN'&&ses&&!started)setTimeout(()=>startApp(ses.user),0)});
+ try{const{data}=await sb.auth.getSession();data.session?startApp(data.session.user):showAuth()}catch(e){showAuth()}})();
+</script></body></html>
